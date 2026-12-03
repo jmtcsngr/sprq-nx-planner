@@ -1,5 +1,6 @@
 // Builders for API shapes, with plain defaults and per-test overrides. Add a builder when a test
 // first needs one; TypeScript flags a builder that misses a field the type gains.
+import type { QcReview, QcReviewMatch, QcReviewWell } from "@/types/qcReview";
 import type { PlateOut, RunOut, SlotIndex, StageOut } from "@/types/schedule";
 
 let nextId = 1000;
@@ -70,5 +71,73 @@ export function makeRun(overrides: Partial<RunOut> & { stages?: StageOut[] } = {
     starts_later_than_requested: false,
     plates: [makePlate({ stages })],
     ...rest,
+  };
+}
+
+export function makeReviewMatch(overrides: Partial<QcReviewMatch> = {}): QcReviewMatch {
+  return {
+    by: "run_name",
+    run_batch_id: id(),
+    run_label: "TRACTION-RUN-9001",
+    cell_use_id: id(),
+    cell_id: id(),
+    cell_code: "CELL-9001",
+    cell_type: "sprq_nx",
+    cell_status: "open",
+    use_number: 1,
+    use_status: "completed",
+    sample_id: id(),
+    pool_id: "POOL-9001",
+    pool_matches: true,
+    can_fail: true,
+    blocked_reason: null,
+    log_instead: false,
+    ...overrides,
+  };
+}
+
+/** A QC Review well (MLWH's failed SMRT cell), matched to a RunNx use unless `match` is given. */
+export function makeReviewWell(overrides: Partial<QcReviewWell> = {}): QcReviewWell {
+  const run = overrides.run_name ?? "TRACTION-RUN-9001";
+  return {
+    key: `${run}|1|A1`,
+    run_name: run,
+    plate_number: 1,
+    well_label: "A1",
+    instrument_name: "Revio 84001",
+    qc_state: "Failed, SMRT cell",
+    qc_date: "2026-11-20T10:00:00",
+    well_start: null,
+    well_complete: null,
+    smrt_cell_id: null,
+    cell_lot: null,
+    cell_use_count: 1,
+    is_multi_use: true,
+    sequencing_kit: null,
+    movie_name: null,
+    movie_minutes: null,
+    loading_conc: null,
+    hifi_yield_gb: null,
+    library_barcodes: ["TRAC-2-1"],
+    sample_count: 1,
+    smrt_link_url: null,
+    match: makeReviewMatch(),
+    ignored: null,
+    ...overrides,
+  };
+}
+
+export function makeReview(overrides: Partial<QcReview> = {}): QcReview {
+  return {
+    configured: true,
+    ok: true,
+    error: null,
+    lookback_days: 30,
+    since: "2026-11-04",
+    pending: [],
+    ignored: [],
+    already_failed: 0,
+    already_logged: 0,
+    ...overrides,
   };
 }
