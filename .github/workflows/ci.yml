@@ -45,6 +45,9 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
+    env:
+      # TEMPORARY (see the "Test libraries" step).
+      TEST_LIBS: "@testing-library/react@16.3.3 @testing-library/dom@10.4.2 @testing-library/user-event@14.6.14"
     defaults:
       run:
         working-directory: frontend
@@ -57,6 +60,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      # TEMPORARY (test/frontend-scaffolding only, see jmtcsngr/sprq-nx-planner#95): the
+      # Testing Library dev dependencies, until they are added to package.json and the lock is
+      # regenerated in the devcontainer. Then this step goes.
+      - name: Test libraries (temporary)
+        run: npm install --no-save $TEST_LIBS
       - run: npm run typecheck
       - run: npm run build
       - run: npm run test
@@ -65,10 +73,11 @@ jobs:
       # touching package.json or the lock. Drop before any PR.
       - name: Coverage (temporary)
         run: |
-          npm install --no-save "@vitest/coverage-v8@$(node -p "require('./node_modules/vitest/package.json').version")"
+          # One install with the test libraries too: npm install prunes packages it wasn't asked for.
+          npm install --no-save $TEST_LIBS "@vitest/coverage-v8@$(node -p "require('./node_modules/vitest/package.json').version")"
           npx vitest run --coverage.enabled --coverage.provider=v8 \
             --coverage.include='src/**' --coverage.exclude='**/*.test.*' --coverage.exclude='src/test/**' \
-            --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reporter=json
+            --coverage.reporter=text-summary --coverage.reporter=json-summary
           node ../.github/scripts/coverage-summary.mjs coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
