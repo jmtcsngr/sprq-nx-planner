@@ -20,9 +20,9 @@ describe("useOverdueDays", () => {
   });
 
   it("stays undefined when the settings can't be loaded, so nothing is flagged against a guess", async () => {
-    getQc.mockRejectedValue(new Error("down"));
-    const { result } = renderHookWithProviders(() => useOverdueDays());
-    await waitFor(() => expect(getQc).toHaveBeenCalled());
+    getQc.mockImplementation(() => Promise.reject(new Error("down")));
+    const { result, queryClient } = renderHookWithProviders(() => useOverdueDays());
+    await waitFor(() => expect(queryClient.getQueryState(["qc-settings"])?.status).toBe("error"));
     expect(result.current).toBeUndefined();
   });
 });

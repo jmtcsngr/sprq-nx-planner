@@ -63,10 +63,12 @@ export function renderWithProviders(
   return { ...result, user: userFor(fakeTimers), queryClient };
 }
 
+/** The hook renders inside the same providers, so anything it shows through them (a toast and
+ * its Undo button) is on `screen` and `user` can click it. */
 export function renderHookWithProviders<Result>(
   hook: () => Result,
-  { queryClient = createTestQueryClient(), ...options }: ProviderOptions = {},
+  { queryClient = createTestQueryClient(), fakeTimers, ...options }: ProviderOptions = {},
 ) {
   const result = renderHook(hook, { wrapper: wrapperFor({ ...options, queryClient }) });
-  return { ...result, queryClient };
+  return { ...result, user: userFor(fakeTimers), queryClient };
 }
