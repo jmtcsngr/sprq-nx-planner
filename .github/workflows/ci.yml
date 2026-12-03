@@ -60,3 +60,17 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run test
+      # TEMPORARY (test/frontend-scaffolding only, see jmtcsngr/sprq-nx-planner#95): coverage
+      # for decision-making. Installs the coverage plugin at Vitest's exact version without
+      # touching package.json or the lock. Drop before any PR.
+      - name: Coverage (temporary)
+        run: |
+          npm install --no-save "@vitest/coverage-v8@$(node -p "require('./node_modules/vitest/package.json').version")"
+          npx vitest run --coverage.enabled --coverage.provider=v8 \
+            --coverage.include='src/**' --coverage.exclude='**/*.test.*' --coverage.exclude='src/test/**' \
+            --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reporter=json
+          node ../.github/scripts/coverage-summary.mjs coverage/coverage-summary.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/coverage-summary.json
