@@ -1,3 +1,4 @@
+import { focusManager } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -31,8 +32,13 @@ describe("QcNavCount", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.useFakeTimers();
+    // React Query only polls a visible page, and jsdom's document reports itself hidden.
+    focusManager.setFocused(true);
   });
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    focusManager.setFocused(undefined);
+    vi.useRealTimers();
+  });
 
   it("reads GET /api/qc/summary and refreshes it every minute", async () => {
     summary
@@ -44,6 +50,7 @@ describe("QcNavCount", () => {
     expect(screen.getByRole("img").textContent).toBe("1");
 
     await act(() => vi.advanceTimersByTimeAsync(60_000));
+    await act(() => vi.advanceTimersByTimeAsync(0));
     expect(screen.getByRole("img").textContent).toBe("3");
     expect(summary).toHaveBeenCalledTimes(2);
   });
