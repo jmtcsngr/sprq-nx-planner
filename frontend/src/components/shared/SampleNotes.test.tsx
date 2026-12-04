@@ -101,7 +101,8 @@ describe("SampleNoteControls", () => {
     const { rerender, container } = render(<SampleNoteControls notes={null} state={closed} onToggle={() => {}} onEdit={() => {}} />);
     expect(container.textContent).toBe("");
     rerender(<SampleNoteControls notes={null} state={closed} onToggle={() => {}} onEdit={() => {}} allowAdd />);
-    expect(screen.getByRole("button", { name: "✎ Add note" })).toBeTruthy();
+    // Its ✎ is aria-hidden, so the button's name is just "Add note".
+    expect(screen.getByRole("button", { name: "Add note" })).toBeTruthy();
   });
 });
 
