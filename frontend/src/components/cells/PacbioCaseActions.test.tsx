@@ -71,7 +71,9 @@ beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(instrumentsApi.list).mockResolvedValue([]);
   vi.mocked(creditApi.caseNumberCheck).mockResolvedValue([]);
-  for (const fn of Object.values(api)) fn.mockResolvedValue(pacbioCase());
+  for (const fn of [api.reportToPacbio, api.setInternalReport, api.confirmCredit, api.setCreditNotes, api.setCreditOwner, api.receiveCredit]) {
+    fn.mockResolvedValue(pacbioCase());
+  }
 });
 
 describe("PacbioCaseActions: one control per stage", () => {
