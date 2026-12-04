@@ -27,6 +27,8 @@ const FIELDS: ImportField[] = [
 ];
 
 const box = (label: RegExp) => screen.getByRole("textbox", { name: label }) as HTMLInputElement;
+/** The form's fields come from a query: wait for them before typing. */
+const formReady = () => screen.findByRole("textbox", { name: /^Pool ID/ });
 const DUPLICATE = new ApiError(409, { detail: { code: "duplicate_pool", message: "TRAC-2-1 has been seen 2 times before.", seen_count: 2 } });
 
 function setup(props: Partial<Parameters<typeof SampleModal>[0]> = {}) {
@@ -85,6 +87,7 @@ describe("SampleModal: add to backlog", () => {
   it("asks before adding a Pool ID seen before, and Add anyway resends allowing the duplicate", async () => {
     samples.create.mockRejectedValueOnce(DUPLICATE).mockResolvedValueOnce({} as SampleOut);
     const { user, onClose } = setup();
+    await formReady();
     await user.type(box(/^Pool ID/), "TRAC-2-1");
     await user.type(box(/^Barcodes/), "bc2001");
     await user.click(screen.getByRole("button", { name: "Add to backlog" }));
@@ -98,6 +101,7 @@ describe("SampleModal: add to backlog", () => {
   it("drops the duplicate question when the Pool ID is changed", async () => {
     samples.create.mockRejectedValueOnce(DUPLICATE);
     const { user } = setup();
+    await formReady();
     await user.type(box(/^Pool ID/), "TRAC-2-1");
     await user.type(box(/^Barcodes/), "bc2001");
     await user.click(screen.getByRole("button", { name: "Add to backlog" }));
@@ -110,6 +114,7 @@ describe("SampleModal: add to backlog", () => {
 
   it("keeps the loading buffer at 25 µL minus the complex, and flags a hand-set value with a reset", async () => {
     const { user } = setup();
+    await formReady();
     await user.type(box(/^Cleaned complex vol/), "8.1");
     expect(box(/^Loading buffer vol/).value).toBe("16.9");
 
