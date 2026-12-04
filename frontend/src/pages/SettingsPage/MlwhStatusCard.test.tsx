@@ -27,7 +27,8 @@ function status(overrides: Partial<MlwhStatus> = {}): MlwhStatus {
   };
 }
 
-const light = () => screen.getByRole("status");
+// The card's light, not the toast region (both are role="status" live regions).
+const light = () => screen.getAllByRole("status").find((el) => el.hasAttribute("data-state"))!;
 
 beforeEach(() => vi.resetAllMocks());
 
