@@ -79,7 +79,8 @@ async function toMapping(preview = previewOf(ROWS)) {
   return rendered;
 }
 
-const importButton = () => screen.getByRole("button", { name: /^(Import|Update) / }) as HTMLButtonElement;
+// "Import 3 samples", "Update 1 sample", "Import 2 samples · update 1" - not "Update all waiting".
+const importButton = () => screen.getByRole("button", { name: /^(Import|Update) \d/ }) as HTMLButtonElement;
 
 beforeEach(() => {
   vi.resetAllMocks();
